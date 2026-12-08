@@ -63,13 +63,20 @@ export const register: Register = on => {
     if (unpainted !== undefined) {
       $.ui.toast(unpainted)
     }
+    // Set the theme even in a terminal session. It stays on the session and
+    // draws if the desktop or mobile app attaches later.
     const set = await $.theme.set(LOOK)
 
     // No timed redraws: the desktop app flashes when the backdrop is redrawn.
     // The room picks up the time of day and the date when it is next drawn,
     // such as at the start of a session.
 
-    if (!set.isDrawn) {
+    // The terminal never draws themes, so only report a theme that an attached
+    // app could not draw.
+    const surfaces = await $.session.surfaces()
+    const inApp = surfaces.some(surface => surface === 'desktop' || surface === 'mobile')
+
+    if (!set.isDrawn && inApp) {
       $.ui.status(set.reason)
     }
 
